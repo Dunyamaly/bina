@@ -1,0 +1,460 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+a{
+    text-decoration: none !important;
+}
+.nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 10px;
+    margin: 0 30px;
+    font-size: 16px;
+}
+
+/* Sol logo + menu icon */
+.nav-bar > div:first-child span {
+    font-size: 20px;
+    color: rgb(122, 81, 66);
+    cursor: pointer;
+    margin-right: 12px;
+}
+
+.nav-bar > div:first-child a {
+    font-size: 24px;
+    font-weight: bold;
+    color: rgb(122, 81, 66);
+    text-transform: uppercase;
+}
+
+/* Middle menu */
+.nav-bar nav ul {
+    display: flex;
+    list-style: none;
+    gap: 22px;
+}
+
+.nav-bar nav ul li a {
+    color: #444;
+    font-size: 15px;
+    padding: 10px 5px;
+}
+
+.nav-bar nav ul li a:hover {
+    color: #007d85;
+}
+
+/* Right icons + button */
+.nav-bar > div:last-child a {
+    margin-right: 15px;
+    color: #444;
+    font-size: 18px;
+}
+
+.nav-bar > div:last-child a:last-of-type {
+    font-size: 23px;
+    color: rgb(61, 180, 96);
+}
+
+.nav-bar button {
+    border: 1px solid rgba(92, 92, 90, 0.5);
+    background: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+/* ============================================== */
+/* CATEGORY MENU */
+
+.nav-3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 88%;
+    margin: 15px auto;
+    padding: 10px 0;
+}
+
+.nav-3 ul {
+    display: flex;
+    flex-wrap: wrap; /* responsivlik üçün */
+    gap: 10px;
+    list-style: none;
+}
+
+.nav-3 li {
+    display: block;
+}
+
+.nav-3 a {
+    background-color: rgba(200, 200, 200, 0.15);
+    padding: 12px 18px;
+    border-radius: 18px;
+    font-size: 15px;
+    color: black;
+    display: flex;
+    align-items: center;
+}
+
+.nav-3 i {
+    margin-right: 6px;
+}
+
+.login, .register {
+    width: 30%;
+    margin: 0 33%;
+}
+
+.dropdown-menu-auth{
+    position:absolute;
+    right:0;
+    background:white;
+    list-style:none;
+    padding:10px;
+    border-radius:6px;
+    width:140px;
+    display:none;
+    box-shadow:0 2px 10px rgba(0,0,0,0.2);
+}
+
+
+.yk {
+    max-width: 100%;
+    padding: 0 6%;
+}
+
+/* Başlıqlar */
+.yk-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.yk-head h4 {
+    font-size: 18px;
+    color: #333;
+}
+
+.yk-head a {
+    text-decoration: underline;
+    color: #444;
+    font-size: 15px;
+}
+
+/* Kompleks kartları */
+.yk-cards,
+.el-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+}
+
+.el-card,
+.yk-card {
+    width: 200px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    transition: 0.2s;
+}
+
+.yk-image,
+.el-image {
+    width: 100%;
+    height: 140px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 10px;
+}
+
+.yk-info,
+.el-info {
+    padding: 15px 5px;
+}
+
+.yk-info h3,
+.el-info h3 {
+    color: #000;
+}
+
+.yk-info p,
+.el-info p {
+    margin: 5px 0;
+    color: #000;
+}
+
+.yk-info ul {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+}
+
+.yk-info ul li {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+    font-size: 13px;
+    color: #000;
+}
+
+.yk-info ul li i {
+    margin-right: 8px;
+    color: #333;
+}
+
+/* Elan kartları */
+.el-card:hover,
+.yk-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+}
+
+/* Elan içi  • işarələri ilə */
+.el-info ul {
+    display: flex;
+    gap: 5px;
+    padding: 0;
+    margin: 10px 0;
+    list-style: none;
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.el-info ul li {
+    display: inline;
+    position: relative;
+    padding-left: 10px;
+    font-size: 12px;
+    color: #000;
+}
+
+.el-info ul li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #555;
+}
+
+.listing-card {
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    transition: transform 0.3s, box-shadow 0.3s;
+    overflow: hidden;
+}
+
+.listing-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.card-body {
+    padding: 0.75rem 0.75rem 0.5rem;
+}
+
+.card-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* Alt info */
+.el-info div {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #777;
+}
+
+.yk-head h4 span {
+    color: #666;
+    font-weight: 10;
+}
+.favorite-icon {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 20px;
+    cursor: pointer;
+    color: #ffffff;
+}
+.el-image {
+    position: relative;
+}
+
+.agency-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.agency-search {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 350px;
+}
+
+.agency-search input {
+    width: 100%;
+    padding: 10px 15px 10px 35px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.agency-search i {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+}
+
+.agency {
+    margin: 10px 70px;
+}
+
+.agency-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 40px 0;
+}
+
+.agency-card {
+    width: 270px;
+    padding: 4px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    transition: 0.3s ease;
+}
+
+.agency-card a {
+    color: #000;
+    text-decoration: none;
+    display: block;
+}
+
+.ag-ch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.ag-ch .logo {
+    width: 50px;
+    height: 50px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.ag-ch h3 {
+    font-size: 16px;
+    margin: 0;
+}
+
+.ag-ch span {
+    font-size: 13px;
+    color: #777;
+}
+
+.agency-card p {
+    margin: 8px;
+    font-size: 12px;
+    color: #333;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+footer {
+    margin-top: 100px;
+    font-size: 12px;
+    padding: 10px;
+    color: #777;
+    background: #f7f7f7;
+}
+
+footer a {
+    color: #555;
+}
+
+footer a:hover {
+    color: #000;
+}
+
+.footer-hdr {
+    margin: 15px 0;
+}
+
+.wrap {
+    width: 100%;
+}
+
+.grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(13%, 1fr));
+}
+
+/* Hər sütunda elementlər alt-alta */
+.col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* İtem stili */
+.item a {
+    display: block;
+    padding: 2px 0;
+}
+.footer-inf {
+    margin: 50px 0;
+}
+
+/* Mobil uyğunlaşdırma */
+@media (max-width: 700px) {
+
+
+    .yk-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+
+    .agency-head {
+        flex-direction: column;
+        height: auto; /* mobil üçün hündürlüyü tənzimlə */
+    }
+
+    .agency-search {
+        position: relative;
+        left: 0;
+        transform: none;
+        margin-top: 30px;
+    }
+
+}

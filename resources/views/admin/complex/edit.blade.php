@@ -1,0 +1,129 @@
+@extends('admin.layouts.app')
+
+@section('content')
+    <div class="container my-4">
+        <h3>Yaşayış Kompleksi Redaktə Et — {{ $complex->name }}</h3>
+
+        @if(session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+
+        <!-- Update Form -->
+        <form action="{{ route('admin.complex.update', $complex->id) }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            @method('PUT')
+
+            <div class="row">
+                <div class="col-md-8">
+
+                    <div class="mb-3">
+                        <label class="form-label">Ad</label>
+                        <input type="text" name="name" class="form-control"
+                               value="{{ old('name', $complex->name) }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ünvan</label>
+                        <input type="text" name="address" class="form-control"
+                               value="{{ old('address', $complex->address) }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mobil Nömrələr</label>
+                        <input type="text" name="mobile1" class="form-control mb-1"
+                               value="{{ old('mobile1', $complex->mobile1) }}">
+                        <input type="text" name="mobile2" class="form-control mb-1"
+                               value="{{ old('mobile2', $complex->mobile2) }}">
+                        <input type="text" name="mobile3" class="form-control"
+                               value="{{ old('mobile3', $complex->mobile3) }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Daxili Kredit Şərtləri</label>
+                        <textarea name="credit_conditions" rows="2" class="form-control">{{ old('credit_conditions', $complex->credit_conditions) }}</textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Blok sayı</label>
+                            <input type="number" name="block_count" class="form-control"
+                                   value="{{ old('block_count', $complex->block_count) }}">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Mərtəbə sayı</label>
+                            <input type="number" name="floor_count" class="form-control"
+                                   value="{{ old('floor_count', $complex->floor_count) }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Iframe Link</label>
+                        <input type="text" name="iframe" class="form-control"
+                               value="{{ old('iframe', $complex->iframe) }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">İnşaatçı</label>
+                        <input type="text" name="builder" class="form-control"
+                               value="{{ old('builder', $complex->builder) }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Xüsusiyyətlər</label>
+                        @foreach($complex->features ?? [] as $feature)
+                            <input type="text" name="features[]" class="form-control mb-1" value="{{ $feature }}">
+                        @endforeach
+
+                        <input type="text" name="features[]" class="form-control mb-1"
+                               placeholder="Yeni xüsusiyyət əlavə et">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Metro</label>
+                        <select name="metros[]" class="form-control" multiple>
+                            @foreach($metros as $metro)
+                                <option value="{{ $metro->id }}"
+                                    {{ in_array($metro->id, $complex->metros->pluck('id')->toArray()) ? 'selected' : '' }}>
+                                    {{ $metro->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Şəkil hissəsi -->
+                <div class="col-md-4">
+                    <label class="form-label">Şəkil</label>
+
+                    @if($complex->image)
+                        <div class="mb-2">
+                            <img src="{{ asset('storage/' . $complex->image) }}"
+                                 class="img-fluid rounded"
+                                 style="object-fit: cover; width: 100%; height: 200px;">
+                        </div>
+                    @else
+                        <p class="text-muted">Şəkil yoxdur.</p>
+                    @endif
+
+                    <input type="file" name="image" class="form-control">
+                    <small class="text-muted">Yeni şəkil seçsəniz köhnəsinin üzərinə yazılacaq.</small>
+                </div>
+            </div>
+
+            <button class="btn btn-primary mt-3">Yadda saxla</button>
+        </form>
+
+        <!-- Delete Form -->
+        <form action="{{ route('admin.complex.destroy', $complex->id) }}"
+              method="POST"
+              class="mt-3"
+              onsubmit="return confirm('Bu kompleksi silmək istədiyinizə əminsiniz?');">
+            @csrf
+            @method('DELETE')
+            <button class="btn btn-danger">Sil</button>
+        </form>
+
+    </div>
+@endsection
