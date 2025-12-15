@@ -19,13 +19,11 @@ class Agency extends Model
         'logo',
     ];
 
-    // Agentlik -> Elanlar
     public function listings()
     {
         return $this->hasMany(PropertyListing::class, 'agency_id');
     }
 
-    // Agentlik sahibi (User)
     public function user()
     {
         return $this->belongsTo(User::class);

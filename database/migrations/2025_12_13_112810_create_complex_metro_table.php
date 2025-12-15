@@ -11,23 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('metros', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->timestamps();
-        });
-
         Schema::create('complex_metro', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('complex_id')->constrained()->onDelete('cascade');
-            $table->foreignId('metro_id')->constrained()->onDelete('cascade');
+            $table->foreignId('complex_id')->constrained('complexes')->onDelete('cascade');
+            $table->foreignId('metro_id')->constrained('metros')->onDelete('cascade');
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('complex_metro');
-        Schema::dropIfExists('metros');
     }
 };

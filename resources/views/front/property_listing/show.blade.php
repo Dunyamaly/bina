@@ -5,7 +5,6 @@
 
         <a href="{{ route('front.property_listing.index') }}" class="btn btn-secondary mb-3">&laquo; Geri</a>
 
-        {{-- Əməliyyat düymələri yalnız elan sahibi üçün --}}
         @auth
             @if($listing->user_id == auth()->id())
                 <div class="mb-4 d-flex gap-2">
@@ -15,13 +14,11 @@
                         Redaktə Et
                     </a>
 
-                    {{-- Status Dəyiş --}}
                     <a href="{{ route('front.listing.toggleStatus', $listing->id) }}"
                        class="btn {{ $listing->status == 'active' ? 'btn-danger' : 'btn-success' }}">
                         {{ $listing->status == 'active' ? 'Deaktiv Et' : 'Aktiv Et' }}
                     </a>
 
-                    {{-- Sil --}}
                     <form action="{{ route('front.listing.destroy', $listing->id) }}" method="POST"
                           onsubmit="return confirm('Elanı silmək istədiyinizə əminsiniz?')">
                         @csrf
@@ -36,14 +33,12 @@
         <div class="row">
             <div class="col-md-8">
 
-                {{-- Şəkillər --}}
                 @if($listing->images && count($listing->images) > 0)
                     <div id="listingImages" class="mb-3">
                         @foreach($listing->images as $index => $img)
                             <div class="mb-2 position-relative">
                                 <img src="{{ asset('storage/'.$img) }}" class="img-fluid mb-2" alt="Listing Image">
 
-                                {{-- Şəkil sil düyməsi yalnız elan sahibi üçün --}}
                                 @auth
                                     @if($listing->user_id == auth()->id())
                                         <form action="{{ route('front.listing.deleteImage', [$listing->id, $index]) }}"
@@ -63,10 +58,8 @@
                     <img src="https://via.placeholder.com/800x400?text=No+Image" class="img-fluid mb-2" alt="">
                 @endif
 
-                {{-- Başlıq --}}
                 <h2>{{ $listing->title }}</h2>
 
-                {{-- Ətraflı məlumat --}}
                 <p>{{ $listing->description ?? 'Ətraflı məlumat yoxdur.' }}</p>
 
                 <hr>
@@ -90,11 +83,11 @@
                 <p><strong>Ünvan:</strong> {{ $listing->address }}</p>
                 <p><strong>Metro:</strong> {{ $listing->metro }}</p>
 
-                @if($listing->latitude && $listing->longitude)
+                @if()
                     <div class="mb-3">
                         <iframe
                             width="100%" height="300"
-                            src="https://maps.google.com/maps?q={{ $listing->latitude }},{{ $listing->longitude }}&z=15&output=embed"
+                            src=""
                             frameborder="0" allowfullscreen>
                         </iframe>
                     </div>
@@ -121,7 +114,6 @@
                     <p><strong>Kateqoriya:</strong> {{ $listing->category->category_name ?? '-' }}</p>
                     <p><strong>Status:</strong> {{ ucfirst($listing->status) }}</p>
 
-                    {{-- Agentlik məlumatı --}}
                     @if($listing->user && $listing->user->agency)
                         <hr>
                         <h6>Agentlik</h6>

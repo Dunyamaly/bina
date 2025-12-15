@@ -29,7 +29,7 @@
         <div class="agency-cards">
             @foreach($agencies as $agency)
                 <div class="agency-card">
-                    <a href="{{ route('front.agencies.show', $agency->id) }}">
+                    <a href="{{ route('front.agencies.detail', $agency->id) }}">
                         <div class="ag-ch">
                             <div class="logo" style="background-image: url('{{ asset('storage/' . $agency->logo) }}')"
                             ></div>

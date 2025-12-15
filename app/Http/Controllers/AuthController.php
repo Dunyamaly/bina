@@ -10,24 +10,22 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-
     public function showRegisterForm()
     {
         return view('front.register.index');
     }
 
-    public function register(Request $request){
-        $request->validate([
+    public function register(Request $request)
+    {
+        $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:6|confirmed',
         ]);
 
-        User::create([
-            'name' => $request['name'],
-            'email' => $request['email'],
-            'password' => Hash::make($request['password']),
-        ]);
+        $data['password'] = Hash::make($data['password']);
+
+        User::create($data);
         return redirect()->route('login');
     }
 

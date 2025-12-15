@@ -10,14 +10,12 @@ use Illuminate\Support\Facades\Storage;
 
 class AdminComplexController extends Controller
 {
-    // Siyahı
     public function index()
     {
         $complexes = Complex::with('metros')->paginate(15);
         return view('admin.complex.index', compact('complexes'));
     }
 
-    // YENİ Kompleks Yarat
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -37,32 +35,23 @@ class AdminComplexController extends Controller
             'builder' => 'nullable|string|max:255',
             'features' => 'nullable|array',
             'metros' => 'nullable|array',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'image' => 'nullable|image',
         ]);
-
-        // Xüsusiyyətlər
         if (isset($data['features'])) {
             $data['features'] = array_filter($data['features']);
         }
-
-        // ŞƏKİL YÜKLƏNİR
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')
                 ->store('complex', 'public');
         }
-
         $complex = Complex::create($data);
-
-        // Metro əlaqəsi
         if (isset($data['metros'])) {
             $complex->metros()->sync($data['metros']);
         }
-
         return redirect()->route('admin.complex.index')
-            ->with('success', 'Kompleks uğurla yaradıldı.');
+            ->with('Kompleks uğurla yaradıldı.');
     }
 
-    // REDAKTƏ ET
     public function edit($id)
     {
         $complex = Complex::findOrFail($id);
@@ -70,7 +59,6 @@ class AdminComplexController extends Controller
         return view('admin.complex.edit', compact('complex', 'metros'));
     }
 
-    // YENİLƏ
     public function update(Request $request, $id)
     {
         $complex = Complex::findOrFail($id);
@@ -92,7 +80,7 @@ class AdminComplexController extends Controller
             'builder' => 'nullable|string|max:255',
             'features' => 'nullable|array',
             'metros' => 'nullable|array',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'image' => 'nullable|image',
         ]);
 
         // Xüsusiyyətlər
@@ -126,20 +114,15 @@ class AdminComplexController extends Controller
             ->with('success', 'Kompleks uğurla yeniləndi.');
     }
 
-    // SİL
     public function destroy($id)
     {
         $complex = Complex::findOrFail($id);
-
-        // şəkil varsa sil
         if ($complex->image && Storage::disk('public')->exists($complex->image)) {
             Storage::disk('public')->delete($complex->image);
         }
-
         $complex->metros()->detach();
         $complex->delete();
-
         return redirect()->route('admin.complex.index')
-            ->with('success', 'Kompleks uğurla silindi.');
+            ->with('Kompleks uğurla silindi.');
     }
 }

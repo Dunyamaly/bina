@@ -8,7 +8,6 @@
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
 
-        <!-- Update Form -->
         <form action="{{ route('admin.complex.update', $complex->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
@@ -93,7 +92,6 @@
 
                 </div>
 
-                <!-- Şəkil hissəsi -->
                 <div class="col-md-4">
                     <label class="form-label">Şəkil</label>
 
@@ -115,7 +113,6 @@
             <button class="btn btn-primary mt-3">Yadda saxla</button>
         </form>
 
-        <!-- Delete Form -->
         <form action="{{ route('admin.complex.destroy', $complex->id) }}"
               method="POST"
               class="mt-3"

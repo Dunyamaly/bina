@@ -24,11 +24,9 @@ class AdminMetroController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
         ]);
-
         Metro::create([
             'name' => $request->name,
         ]);
-
         return redirect()->route('admin.metros.index')->with('success', 'Metro əlavə olundu!');
     }
 
@@ -41,15 +39,12 @@ class AdminMetroController extends Controller
     public function update(Request $request, $id)
     {
         $metro = Metro::findOrFail($id);
-
         $request->validate([
             'name' => 'required|string|max:255',
         ]);
-
         $metro->update([
             'name' => $request->name,
         ]);
-
         return redirect()->route('admin.metros.index')->with('success', 'Metro yeniləndi!');
     }
 
@@ -57,7 +52,6 @@ class AdminMetroController extends Controller
     {
         $metro = Metro::findOrFail($id);
         $metro->delete();
-
         return redirect()->route('admin.metros.index')->with('success', 'Metro silindi!');
     }
 }

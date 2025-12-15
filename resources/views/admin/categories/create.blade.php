@@ -4,8 +4,6 @@
 
     <div class="container">
         <h1>Add Category</h1>
-
-        ```
         @if($errors->any())
             <div class="alert alert-danger">
                 <ul>
@@ -25,7 +23,7 @@
             <button type="submit" class="btn btn-success">Save</button>
             <a href="{{ route('admin.categories.index') }}" class="btn btn-secondary">Cancel</a>
         </form>
-        ```
+
 
     </div>
 @endsection

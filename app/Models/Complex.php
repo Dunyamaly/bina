@@ -4,13 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\PropertyListing;
 
 class Complex extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'user_id',              // user ilə əlaqə üçün
+        'user_id',
         'name',
         'description',
         'address',
@@ -25,23 +26,26 @@ class Complex extends Model
         'starting_area',
         'delivery_status',
         'builder',
-        'features',             // JSON / array üçün
-        'image',                // şəkil üçün
+        'features',
+        'image',
     ];
 
     protected $casts = [
-        'features' => 'array',  // JSON array kimi
+        'features' => 'array',
     ];
 
-    // User ilə əlaqə (bir kompleks bir user-a aiddir)
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    // Metro ilə əlaqə (çoxdan-çox əlaqə)
     public function metros()
     {
         return $this->belongsToMany(Metro::class, 'complex_metro');
+    }
+
+    public function properties()
+    {
+        return $this->hasMany(PropertyListing::class, 'complex_id');
     }
 }

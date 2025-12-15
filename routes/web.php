@@ -12,14 +12,6 @@ use App\Http\Controllers\Admin\AdminAgencyController;
 use App\Http\Controllers\Admin\AdminMetroController;
 use App\Http\Controllers\Admin\AdminComplexController;
 use App\Http\Controllers\Front\ComplexController;
-use App\Http\Controllers\Front\FavoriteController;
-
-
-/*
-|--------------------------------------------------------------------------
-| FRONT / USER ROUTES
-|--------------------------------------------------------------------------
-*/
 
 // Home
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -39,19 +31,20 @@ Route::get('/agencies/{id}/edit', [AgencyController::class, 'edit'])->name('fron
 Route::get('/agencies/{id}', [AgencyController::class, 'show'])->name('front.agencies.show');
 Route::put('/agencies/{id}', [AgencyController::class, 'update'])->name('front.agencies.update');
 Route::delete('/agencies/{id}', [AgencyController::class, 'destroy'])->name('front.agencies.destroy');
+Route::get('/agencies/{id}/detail', [AgencyController::class, 'showDetail'])->name('front.agencies.detail');
 
 // Property Listings - Front/User
-Route::get('/listing/{id}', [PropertyListingController::class, 'show'])->name('front.property_listing.show');
+Route::get('/property_listing/{id}', [PropertyListingController::class, 'show'])->name('front.property_listing.show');
 Route::get('/front/property_listing', [PropertyListingController::class, 'index'])->name('front.property_listing.index');
-Route::get('/front/listing/{id}', [PropertyListingController::class, 'show'])->name('front.listing.show');
-//Route::get('/front/my-listings', [PropertyListingController::class, 'userIndex'])->name('front.listing.my');
+Route::get('/front/property_listing/{id}', [PropertyListingController::class, 'show'])->name('front.listing.show');
 Route::get('/front/add-listing', [PropertyListingController::class, 'userCreate'])->name('front.listing.create');
 Route::post('/front/add-listing', [PropertyListingController::class, 'store'])->name('front.listing.store');
-Route::get('/front/listing/{id}/edit', [PropertyListingController::class, 'edit'])->name('front.listing.edit');
+Route::get('/front/property_listing/{id}/edit', [PropertyListingController::class, 'edit'])->name('front.listing.edit');
 Route::put('/front/listing/{id}/update', [PropertyListingController::class, 'update'])->name('front.listing.update');
 Route::delete('/front/listing/{id}/image/{imageIndex}', [PropertyListingController::class, 'deleteImage'])->name('front.listing.deleteImage');
 Route::get('/front/listing/{id}/toggle-status', [PropertyListingController::class, 'toggleStatus'])->name('front.listing.toggleStatus');
 Route::delete('/front/listing/{id}/destroy', [PropertyListingController::class, 'destroy'])->name('front.listing.destroy');
+Route::get('/property_listing/{id}/detail', [PropertyListingController::class, 'showDetail'])->name('front.property_listing.detail');
 
 //Complex
 Route::get('/complex', [ComplexController::class, 'index'])->name('front.complex.index');
@@ -61,12 +54,13 @@ Route::get('/complex/{id}/edit', [ComplexController::class, 'edit'])->name('fron
 Route::put('/complex/{id}', [ComplexController::class, 'update'])->name('front.complex.update');
 Route::delete('/complex/{id}', [ComplexController::class, 'destroy'])->name('front.complex.destroy');
 Route::get('/complex/{id}', [ComplexController::class, 'show'])->name('front.complex.show'); // Ən sonda
+Route::get('/complex/{id}/detail', [ComplexController::class, 'showDetail'])->name('front.complex.detail');
 
-/*
-|--------------------------------------------------------------------------
-| ADMIN ROUTES
-|--------------------------------------------------------------------------
-*/
+//==================================================================================================
+//==================================================================================================
+//==================================================================================================
+//==================================================================================================
+//==================================================================================================
 
 // Admin Dashboard
 Route::get('/super', function () {

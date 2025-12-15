@@ -16,8 +16,6 @@ class AdminListingController extends Controller
         return view('admin.listings.index', compact('listings'));
     }
 
-
-    // Elanı redaktə etmək üçün form
     public function edit($id)
     {
         $listing = PropertyListing::findOrFail($id);
@@ -25,39 +23,43 @@ class AdminListingController extends Controller
         return view('admin.listings.edit', compact('listing', 'categories'));
     }
 
-    // Elanı yeniləmək
     public function update(Request $request, $id)
     {
         $listing = PropertyListing::findOrFail($id);
 
-        $listing->update([
-            'title' => $request->title,
-            'description' => $request->description,
-            'category_id' => $request->category_id,
-            'type' => $request->type, // sale/rent seçimi
-            'property_type' => $request->property_type,
-            'rooms' => $request->rooms,
-            'area' => $request->area,
-            'floor' => $request->floor,
-            'total_floors' => $request->total_floors,
-            'repair_status' => $request->repair_status,
-            'price' => $request->price,
-            'price_type' => $request->price_type,
-            'city' => $request->city,
-            'region' => $request->region,
-            'address' => $request->address,
-            'metro' => $request->metro,
-            'latitude' => $request->latitude,
-            'longitude' => $request->longitude,
-            'has_furniture' => $request->has_furniture ? 1 : 0,
-            'has_internet' => $request->has_internet ? 1 : 0,
-            'has_heating' => $request->has_heating ? 1 : 0,
-            'has_conditioner' => $request->has_conditioner ? 1 : 0,
-            'has_parking' => $request->has_parking ? 1 : 0,
-            'status' => $request->status,
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'category_id' => 'required|integer',
+            'type' => 'nullable|string',
+            'property_type' => 'nullable|string',
+            'rooms' => 'nullable|integer',
+            'area' => 'nullable|numeric',
+            'floor' => 'nullable|integer',
+            'total_floors' => 'nullable|integer',
+            'repair_status' => 'nullable|string',
+            'price' => 'nullable|numeric',
+            'price_type' => 'nullable|string',
+            'city' => 'nullable|string|max:255',
+            'region' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:255',
+            'metro' => 'nullable|string|max:255',
+            'map_link' => 'nullable|url|max:255',
+            'has_furniture' => 'nullable|boolean',
+            'has_internet' => 'nullable|boolean',
+            'has_heating' => 'nullable|boolean',
+            'has_conditioner' => 'nullable|boolean',
+            'has_parking' => 'nullable|boolean',
+            'status' => 'required|string',
         ]);
 
-        // Yeni şəkillər əlavə et
+        $booleanFields = ['has_furniture', 'has_internet', 'has_heating', 'has_conditioner', 'has_parking'];
+        foreach ($booleanFields as $field) {
+            $data[$field] = $request->has($field) ? 1 : 0;
+        }
+
+        $listing->update($data);
+
         if ($request->hasFile('images')) {
             $images = $listing->images ?? [];
             foreach ($request->file('images') as $file) {
@@ -72,7 +74,6 @@ class AdminListingController extends Controller
             ->with('success', 'Elan uğurla yeniləndi!');
     }
 
-    // Elanın statusunu dəyişmək
     public function toggleStatus($id)
     {
         $listing = PropertyListing::findOrFail($id);
@@ -82,7 +83,6 @@ class AdminListingController extends Controller
         return back()->with('success', 'Status dəyişdirildi!');
     }
 
-    // Elanı silmək
     public function destroy($id)
     {
         $listing = PropertyListing::findOrFail($id);
@@ -97,7 +97,6 @@ class AdminListingController extends Controller
         return back()->with('success', 'Elan silindi!');
     }
 
-    // Elandan şəkil silmək
     public function deleteImage($id, $imageIndex)
     {
         $listing = PropertyListing::findOrFail($id);

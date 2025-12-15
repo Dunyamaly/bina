@@ -34,19 +34,12 @@
                         {{ $listing->agency ? $listing->agency->name : ($listing->user ? $listing->user->name : '-') }}
                     </td>
                     <td class="d-flex gap-1">
-                        {{-- Redaktə --}}
                         <a href="{{ route('admin.listings.edit', $listing->id) }}" class="btn btn-sm btn-warning">Redaktə</a>
 
-                        {{-- Status dəyiş --}}
-                        <form action="{{ route('admin.listings.toggleStatus', $listing->id) }}" method="POST">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit" class="btn btn-sm {{ $listing->status == 'active' ? 'btn-danger' : 'btn-success' }}">
-                                {{ $listing->status == 'active' ? 'Deaktiv' : 'Aktiv Et' }}
-                            </button>
-                        </form>
-
-                        {{-- Sil --}}
+                        <a href="{{ route('admin.listings.toggleStatus', $listing->id) }}"
+                           class="btn btn-sm {{ $listing->status == 'active' ? 'btn-danger' : 'btn-success' }}">
+                            {{ $listing->status == 'active' ? 'Deaktiv' : 'Aktiv Et' }}
+                        </a>
                         <form action="{{ route('admin.listings.destroy', $listing->id) }}" method="POST"
                               onsubmit="return confirm('Bu elanı silmək istədiyinizə əminsiniz?')">
                             @csrf
@@ -59,7 +52,6 @@
             </tbody>
         </table>
 
-        {{-- Pagination --}}
         <div class="d-flex justify-content-center mt-3">
             {{ $listings->links('pagination::bootstrap-5') }}
         </div>

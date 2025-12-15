@@ -8,6 +8,7 @@ use App\Models\Metro;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use App\Models\PropertyListing;
 
 class ComplexController extends Controller
 {
@@ -56,14 +57,13 @@ class ComplexController extends Controller
             'builder' => 'nullable|string|max:255',
             'features' => 'nullable|array',
             'metros' => 'nullable|array',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048', // şəkil validasiyası
+            'image' => 'nullable|image',
         ]);
 
         if (isset($data['features'])) {
             $data['features'] = array_filter($data['features']);
         }
 
-        // Şəkili saxlamaq
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('complex_images', 'public');
         }
@@ -119,14 +119,13 @@ class ComplexController extends Controller
             'builder' => 'nullable|string|max:255',
             'features' => 'nullable|array',
             'metros' => 'nullable|array',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image' => 'nullable|image',
         ]);
 
         if (isset($data['features'])) {
             $data['features'] = array_filter($data['features']);
         }
 
-        // Əgər yeni şəkil gəlibsə, köhnəsini sil və yenisini yüklə
         if ($request->hasFile('image')) {
             if ($complex->image && Storage::disk('public')->exists($complex->image)) {
                 Storage::disk('public')->delete($complex->image);
@@ -164,4 +163,14 @@ class ComplexController extends Controller
         return redirect()->route('front.complex.index')
             ->with('success', 'Kompleks uğurla silindi.');
     }
+
+    public function showDetail($id)
+    {
+        $complex = Complex::with('metros')->findOrFail($id);
+
+        $properties = PropertyListing::latest()->paginate(12);
+
+        return view('front.complex.detail', compact('complex', 'properties'));
+    }
+
 }

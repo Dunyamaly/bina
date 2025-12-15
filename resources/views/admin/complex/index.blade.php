@@ -37,7 +37,6 @@
                     <tr>
                         <td>{{ $complex->id }}</td>
 
-                        {{-- Şəkil --}}
                         <td>
                             @if($complex->image)
                                 <img src="{{ asset('storage/' . $complex->image) }}"
@@ -58,7 +57,6 @@
                             {{ $complex->floor_count ?? '-' }}
                         </td>
 
-                        {{-- Mobil nömrələr --}}
                         <td>
                             @php
                                 $phones = array_filter([$complex->mobile1, $complex->mobile2, $complex->mobile3]);
@@ -69,12 +67,10 @@
 
                         <td>{{ $complex->builder ?? '-' }}</td>
 
-                        {{-- Metro --}}
                         <td>
                             {{ $complex->metros->pluck('name')->join(', ') ?: '-' }}
                         </td>
 
-                        {{-- Əməliyyatlar --}}
                         <td>
                             <div class="d-flex flex-column gap-1">
 

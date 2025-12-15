@@ -7,7 +7,9 @@
 
     <title>Bina.az</title>
     <link rel="stylesheet" href="{{asset('front/assets/css/style.css')}}" />
-
+    <link rel="stylesheet" href="{{asset('front/assets/css/pr-detail.css')}}">
+    <link rel="stylesheet" href="{{asset('front/assets/css/ag-detail.css')}}">
+    <link rel="stylesheet" href="{{asset('front/assets/css/complex-detail.css')}}">
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
         rel="stylesheet"
@@ -22,13 +24,14 @@
 <body>
 
 @include('front.partials.nav')
-@include('front.partials.cetegory')
+@include('front.partials.category')
 
 @yield('content')
 
 @include('front.partials.footer')
 
 <script src="{{ asset('front/assets/js/favorite.js') }}"></script>
+<script src="{{ asset('front/assets/js/image-carousel.js') }}"></script>
 
 </body>
 </html>

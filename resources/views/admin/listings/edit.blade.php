@@ -12,10 +12,8 @@
             @csrf
             @method('POST')
 
-            <!-- User ID (hidden) -->
             <input type="hidden" name="user_id" value="{{ $listing->user_id }}">
 
-            <!-- Elan tipi (sale/rent) -->
             <div class="mb-3">
                 <label class="form-label">Elan tipi</label>
                 <select name="type" class="form-control" required>
@@ -24,13 +22,11 @@
                 </select>
             </div>
 
-            <!-- Title -->
             <div class="mb-3">
                 <label class="form-label">Başlıq</label>
                 <input type="text" name="title" class="form-control" value="{{ old('title', $listing->title) }}" required>
             </div>
 
-            <!-- Category -->
             <div class="mb-3">
                 <label class="form-label">Kateqoriya</label>
                 <select name="category_id" class="form-control" required>
@@ -43,13 +39,11 @@
                 </select>
             </div>
 
-            <!-- Description -->
             <div class="mb-3">
                 <label class="form-label">Ətraflı məlumat</label>
                 <textarea name="description" rows="4" class="form-control">{{ old('description', $listing->description) }}</textarea>
             </div>
 
-            <!-- Property Details -->
             <div class="mb-3">
                 <label class="form-label">Əmlak tipi</label>
                 <input type="text" name="property_type" class="form-control" value="{{ old('property_type', $listing->property_type) }}">
@@ -71,7 +65,6 @@
                 <input type="number" name="total_floors" class="form-control" value="{{ old('total_floors', $listing->total_floors) }}">
             </div>
 
-            <!-- Repair Status -->
             <div class="mb-3">
                 <label class="form-label">Təmir vəziyyəti</label>
                 <select name="repair_status" class="form-control" required>
@@ -81,7 +74,6 @@
                 </select>
             </div>
 
-            <!-- Price -->
             <div class="mb-3">
                 <label class="form-label">Qiymət</label>
                 <input type="number" name="price" class="form-control" value="{{ old('price', $listing->price) }}">
@@ -95,7 +87,6 @@
                 </select>
             </div>
 
-            <!-- Location -->
             <div class="mb-3">
                 <label class="form-label">Şəhər</label>
                 <input type="text" name="city" class="form-control" value="{{ old('city', $listing->city) }}">
@@ -112,16 +103,11 @@
                 <label class="form-label">Metro</label>
                 <input type="text" name="metro" class="form-control" value="{{ old('metro', $listing->metro) }}">
             </div>
-            <div class="mb-3">
-                <label class="form-label">Latitude</label>
-                <input type="text" name="latitude" class="form-control" value="{{ old('latitude', $listing->latitude) }}">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Longitude</label>
-                <input type="text" name="longitude" class="form-control" value="{{ old('longitude', $listing->longitude) }}">
+            <div class="col-md-6">
+                <label class="form-label">Xəritə linki</label>
+                <input type="url" name="map_link" class="form-control" value="{{ old('map_link', $listing->map_link) }}" placeholder="https://maps.google.com/...">
             </div>
 
-            <!-- Features -->
             <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" name="has_furniture" value="1" {{ $listing->has_furniture ? 'checked' : '' }}>
                 <label class="form-check-label">Əşyalı</label>
@@ -143,7 +129,6 @@
                 <label class="form-check-label">Parkinq</label>
             </div>
 
-            <!-- Status -->
             <div class="mb-3">
                 <label class="form-label">Status</label>
                 <select name="status" class="form-control">
@@ -153,7 +138,6 @@
                 </select>
             </div>
 
-            <!-- Existing Images -->
             <div class="mb-3">
                 <label class="form-label">Mövcud şəkillər</label>
                 <div class="d-flex gap-2 flex-wrap">
@@ -173,7 +157,6 @@
                 </div>
             </div>
 
-            <!-- New Images -->
             <div class="mb-3">
                 <label class="form-label">Yeni şəkillər əlavə et</label>
                 <input type="file" name="images[]" class="form-control" multiple>
@@ -182,7 +165,6 @@
             <button class="btn btn-primary">Yenilə</button>
         </form>
 
-        <!-- Geri düyməsi -->
         <div class="mb-3">
             <a href="{{ route('admin.users.listings', $listing->user_id) }}" class="btn btn-secondary">
                 ← Elanlar Siyahısına Qayıt

@@ -24,29 +24,28 @@ class AdminAgencyController extends Controller
     {
         $agency = Agency::findOrFail($id);
 
-        $request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:255',
             'description' => 'nullable|string',
         ]);
-
         if ($request->hasFile('logo')) {
-            $agency->logo = $request->file('logo')->store('agency_logos', 'public');
+            $data['logo'] = $request->file('logo')->store('agency_logos', 'public');
         }
 
-        $agency->update($request->except('logo'));
+        $agency->update($data);
 
-        return redirect()->route('admin.agencies.index')->with('success', 'Agentlik yeniləndi!');
+        return redirect()->route('admin.agencies.index')
+            ->with('success', 'Agentlik yeniləndi!');
     }
 
     public function destroy($id)
     {
         $agency = Agency::findOrFail($id);
         $agency->delete();
-
-        return redirect()->route('admin.agencies.index')->with('success', 'Agentlik silindi!');
+        return redirect()->route('admin.agencies.index')->with('Agentlik silindi!');
     }
 
     public function toggleStatus($id)
@@ -56,15 +55,13 @@ class AdminAgencyController extends Controller
         $agency->is_active = !$agency->is_active;
         $agency->save();
 
-        return back()->with('success', 'Status dəyişdirildi!');
+        return back()->with('Status dəyişdirildi!');
     }
 
     public function listings($id)
     {
         $agency = Agency::with('listings.user', 'listings.category')->findOrFail($id);
-
         $listings = $agency->listings()->latest()->paginate(20);
-
         return view('admin.agencies.listings', compact('agency', 'listings'));
     }
 

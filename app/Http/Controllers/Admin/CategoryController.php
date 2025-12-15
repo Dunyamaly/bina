@@ -43,21 +43,15 @@ class CategoryController extends Controller
         $data = $request->validate([
             'category_name' => 'required',
         ]);
-
         Category::where('category_name', $category->category_name)
             ->update(['category_name' => $data['category_name']]);
-
         return redirect()->route('admin.categories.index');
-
     }
 
     public function destroy($id)
     {
         $category = Category::findOrFail($id);
-
         Category::where('category_name', $category->category_name)->delete();
-
         return redirect()->route('admin.categories.index');
-
     }
 }

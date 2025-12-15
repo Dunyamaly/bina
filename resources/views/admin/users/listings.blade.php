@@ -39,14 +39,12 @@
                         </a>
 
 
-                        {{-- Aktiv/Deaktiv et --}}
                         <a href="{{ route('admin.listings.toggleStatus', $listing->id) }}"
                            class="btn btn-sm {{ $listing->status == 'active' ? 'btn-warning' : 'btn-success' }}">
                             {{ $listing->status == 'active' ? 'Deaktiv et' : 'Aktiv et' }}
                         </a>
 
 
-                        {{-- Sil --}}
                         <form action="{{ route('admin.listings.destroy', $listing->id) }}"
                               method="POST"
                               style="display:inline-block;">

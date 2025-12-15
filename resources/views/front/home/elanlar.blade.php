@@ -73,9 +73,10 @@
                         </button>
                     </form>
                 </div>
-                <a href="">
+                <a href="{{ route('front.property_listing.detail', $item->id) }}">
                     <div class="el-info">
-                        <h3>{{ $item->price }} <i class="fa-solid fa-manat-sign"></i></h3>
+
+                        <h3>{{ number_format($item->price,0,' ',' ') }} <i class="fa-solid fa-manat-sign"></i></h3>
                         <p>{{ $item->metro }}</p>
                         <ul>
                             <li>{{ $item->rooms }} otaqlı</li>

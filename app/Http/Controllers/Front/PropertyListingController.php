@@ -6,119 +6,132 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\PropertyListing;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PropertyListingController extends Controller
 {
-    // 1. Front – bütün elanlar
     public function index()
     {
         $listings = PropertyListing::with('user', 'category')
-            ->where('status', 'active')
-            ->where('user_id', auth()->id()) // yalnız sahibin elanları
+            ->where('user_id', auth()->id())
             ->latest()
             ->paginate(12);
 
         return view('front.property_listing.index', compact('listings'));
     }
 
-    // 2. Tək elanın səhifəsi
     public function show($id)
     {
-        $listing = PropertyListing::with('user', 'category')->findOrFail($id);
-        return view('front.property_listing.show', compact('listing'));
+        $listing = PropertyListing::with('category')->findOrFail($id);
+
+        $relatedListings = PropertyListing::where('category_id', $listing->category_id)
+            ->where('id', '!=', $listing->id)
+            ->take(5)
+            ->get();
+
+        return view('front.listing.show', compact('listing', 'relatedListings'));
     }
 
-    // 3. User öz elanlarını görür
-    public function userIndex()
+    public function showDetail($id)
     {
-        if (!auth()->check()) {
-            return redirect()->route('login')->with('error', 'Xahiş edirik daxil olun.');
-        }
+        $listing = PropertyListing::with('category')->findOrFail($id);
 
-        $listings = PropertyListing::where('user_id', auth()->id())
-            ->latest()->get();
+        $relatedListings = PropertyListing::where('category_id', $listing->category_id)
+            ->where('id', '!=', $listing->id)
+            ->where('status', 'active')
+            ->take(6)
+            ->get();
 
-        return view('front.property_listing.user_index', compact('listings'));
+        $latestListings = PropertyListing::where('id', '!=', $listing->id)
+            ->where('status', 'active')
+            ->latest()
+            ->take(12)
+            ->get();
+
+        $listingCount = PropertyListing::where('status', 'active')->count();
+
+        return view('front.property_listing.detail', compact(
+            'listing',
+            'relatedListings',
+            'latestListings',
+            'listingCount'
+        ));
     }
 
-    // 4. User create form
     public function userCreate()
     {
         $categories = Category::all();
 
         $user = auth()->user();
-        $agency = $user->agency; // agentliyi alırıq
+        $agency = $user->agency;
 
         return view('front.property_listing.create', compact('categories', 'agency'));
     }
 
-
-
-    // 5. Store
     public function store(Request $request)
     {
-        // Validasiya
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'category_id' => 'required|exists:categories,id',
-            'price' => 'nullable|numeric',
-            'images.*' => 'nullable|image|mimes:jpg,jpeg,png|max:4096',
-            'agency_or_user' => 'nullable|in:user,agency',
-        ]);
-
         $user = auth()->user();
 
-        // Agentlik seçimi: əgər formda "agency" seçilib və istifadəçinin agentliyi varsa
-        $agencyId = null;
-        if ($request->agency_or_user === 'agency' && $user->agency) {
-            $agencyId = $user->agency->id;
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
+            'description' => 'nullable|string',
+            'property_type' => 'nullable|string',
+            'rooms' => 'nullable|integer',
+            'area' => 'nullable|integer',
+            'floor' => 'nullable|integer',
+            'total_floors' => 'nullable|integer',
+            'repair_status' => 'nullable|string',
+            'price' => 'nullable|integer',
+            'price_type' => 'nullable|string',
+            'city' => 'nullable|string',
+            'region' => 'nullable|string',
+            'address' => 'nullable|string',
+            'metro' => 'nullable|string',
+            'map_link' => 'nullable|url|max:255',
+            'has_furniture' => 'nullable|boolean',
+            'has_internet' => 'nullable|boolean',
+            'has_heating' => 'nullable|boolean',
+            'has_conditioner' => 'nullable|boolean',
+            'has_parking' => 'nullable|boolean',
+            'contact_phone' => 'nullable|string',
+            'agency_or_user' => 'nullable|in:user,agency',
+            'images.*' => 'nullable|image',
+        ]);
+
+        $data['agency_id'] = null;
+        if (
+            isset($data['agency_or_user']) &&
+            $data['agency_or_user'] === 'agency' &&
+            $user->agency
+        ) {
+            $data['agency_id'] = $user->agency->id;
         }
 
-        // Şəkilləri yüklə
-        $images = [];
+        unset($data['agency_or_user']);
+
+        $data['has_furniture'] = $request->boolean('has_furniture');
+        $data['has_internet'] = $request->boolean('has_internet');
+        $data['has_heating'] = $request->boolean('has_heating');
+        $data['has_conditioner'] = $request->boolean('has_conditioner');
+        $data['has_parking'] = $request->boolean('has_parking');
+
+        $data['images'] = [];
         if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $img) {
-                $images[] = $img->store('property_images', 'public');
+            foreach ($request->file('images') as $image) {
+                $data['images'][] = $image->store('property_images', 'public');
             }
         }
 
-        // Elanı yaradın
-        PropertyListing::create([
-            'user_id' => $user->id,
-            'agency_id' => $agencyId, // indi form seçiminə uyğun
-            'category_id' => $request->category_id,
-            'title' => $request->title,
-            'description' => $request->description,
-            'property_type' => $request->property_type,
-            'rooms' => $request->rooms,
-            'area' => $request->area,
-            'floor' => $request->floor,
-            'total_floors' => $request->total_floors,
-            'repair_status' => $request->repair_status,
-            'price' => $request->price,
-            'price_type' => $request->price_type,
-            'city' => $request->city,
-            'region' => $request->region,
-            'address' => $request->address,
-            'metro' => $request->metro,
-            'latitude' => $request->latitude,
-            'longitude' => $request->longitude,
-            'has_furniture' => $request->has_furniture ? 1 : 0,
-            'has_internet' => $request->has_internet ? 1 : 0,
-            'has_heating' => $request->has_heating ? 1 : 0,
-            'has_conditioner' => $request->has_conditioner ? 1 : 0,
-            'has_parking' => $request->has_parking ? 1 : 0,
-            'images' => $images,
-            'contact_phone' => $request->contact_phone,
-            'status' => 'active',
-        ]);
+        $data['user_id'] = $user->id;
+        $data['status'] = 'active';
+
+        PropertyListing::create($data);
 
         return redirect()->route('front.property_listing.index')
             ->with('success', 'Elan uğurla əlavə edildi!');
     }
 
-
-// Edit
     public function edit($id)
     {
         $listing = PropertyListing::findOrFail($id);
@@ -131,7 +144,6 @@ class PropertyListingController extends Controller
         return view('front.property_listing.edit', compact('listing', 'categories'));
     }
 
-// Update
     public function update(Request $request, $id)
     {
         $listing = PropertyListing::findOrFail($id);
@@ -140,47 +152,55 @@ class PropertyListingController extends Controller
             abort(403);
         }
 
-        $listing->update([
-            'title' => $request->title,
-            'description' => $request->description,
-            'category_id' => $request->category_id,
-            'property_type' => $request->property_type,
-            'rooms' => $request->rooms,
-            'area' => $request->area,
-            'floor' => $request->floor,
-            'total_floors' => $request->total_floors,
-            'repair_status' => $request->repair_status,
-            'price' => $request->price,
-            'price_type' => $request->price_type,
-            'city' => $request->city,
-            'region' => $request->region,
-            'address' => $request->address,
-            'metro' => $request->metro,
-            'latitude' => $request->latitude,
-            'longitude' => $request->longitude,
-            'has_furniture' => $request->has_furniture ? true : false,
-            'has_internet' => $request->has_internet ? true : false,
-            'has_heating' => $request->has_heating ? true : false,
-            'has_conditioner' => $request->has_conditioner ? true : false,
-            'has_parking' => $request->has_parking ? true : false,
-            'contact_phone' => $request->contact_phone,
+        $data = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'category_id' => 'required|exists:categories,id',
+            'property_type' => 'nullable|string',
+            'rooms' => 'nullable|integer',
+            'area' => 'nullable|integer',
+            'floor' => 'nullable|integer',
+            'total_floors' => 'nullable|integer',
+            'repair_status' => 'nullable|string',
+            'price' => 'nullable|integer',
+            'price_type' => 'nullable|string',
+            'city' => 'nullable|string',
+            'region' => 'nullable|string',
+            'address' => 'nullable|string',
+            'metro' => 'nullable|string',
+            'map_link' => 'nullable|url|max:255',
+            'contact_phone' => 'nullable|string',
+            'has_furniture' => 'nullable|boolean',
+            'has_internet' => 'nullable|boolean',
+            'has_heating' => 'nullable|boolean',
+            'has_conditioner' => 'nullable|boolean',
+            'has_parking' => 'nullable|boolean',
+            'images.*' => 'nullable|image',
         ]);
 
-        // Yeni şəkillər əlavə et
+        $data['has_furniture'] = $request->boolean('has_furniture');
+        $data['has_internet'] = $request->boolean('has_internet');
+        $data['has_heating'] = $request->boolean('has_heating');
+        $data['has_conditioner'] = $request->boolean('has_conditioner');
+        $data['has_parking'] = $request->boolean('has_parking');
+
         if ($request->hasFile('images')) {
             $images = $listing->images ?? [];
-            foreach ($request->file('images') as $file) {
-                $path = $file->store('public/listings');
-                $images[] = str_replace('public/', '', $path);
+
+            foreach ($request->file('images') as $image) {
+                $images[] = $image->store('property_images', 'public');
             }
-            $listing->images = $images;
-            $listing->save();
+
+            $data['images'] = $images;
         }
 
-        return redirect()->route('front.property_listing.index')->with('success', 'Elan yeniləndi!');
+        $listing->update($data);
+
+        return redirect()
+            ->route('front.property_listing.index')
+            ->with('success', 'Elan yeniləndi!');
     }
 
-// Şəkil silmək
     public function deleteImage($id, $imageIndex)
     {
         $listing = PropertyListing::findOrFail($id);
@@ -190,23 +210,17 @@ class PropertyListingController extends Controller
         }
 
         $images = $listing->images ?? [];
-
         if (isset($images[$imageIndex])) {
-            // Faylı storage-dan sil
-            if (\Storage::exists('public/' . $images[$imageIndex])) {
-                \Storage::delete('public/' . $images[$imageIndex]);
+            if (Storage::exists('public/' . $images[$imageIndex])) {
+                Storage::delete('public/' . $images[$imageIndex]);
             }
-
             unset($images[$imageIndex]);
-            $listing->images = array_values($images); // JSON serialize üçün
+            $listing->images = array_values($images);
             $listing->save();
         }
-
         return back()->with('success', 'Şəkil silindi!');
     }
 
-
-    // 9. Elan statusunu dəyiş
     public function toggleStatus($id)
     {
         $listing = PropertyListing::findOrFail($id);
@@ -217,7 +231,6 @@ class PropertyListingController extends Controller
         return back()->with('success', 'Status dəyişdirildi.');
     }
 
-    // 10. Sil
     public function destroy($id)
     {
         $listing = PropertyListing::findOrFail($id);

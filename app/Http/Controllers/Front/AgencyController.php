@@ -11,58 +11,46 @@ class AgencyController extends Controller
 {
     public function index()
     {
-        // agentlikləri sonuncu yaradılanlardan başlayaraq çəkirik və hər birinin elan sayını hesablayırıq
         $agencies = Agency::withCount('listings')->latest()->get();
 
-        // login olmuş istifadəçinin agentliyi varsa, onu tapırıq
         $myAgency = null;
         if (auth()->check()) {
             $myAgency = Agency::where('user_id', auth()->id())->first();
         }
-
         return view('front.agencies.index', compact('agencies', 'myAgency'));
     }
-
-
     public function edit($id)
     {
         $agency = Agency::findOrFail($id);
-
         if ($agency->user_id !== auth()->id()) {
             abort(403);
         }
-
         return view('front.agencies.edit', compact('agency'));
     }
-
     public function update(Request $request, $id)
     {
         $agency = Agency::findOrFail($id);
-
         if ($agency->user_id !== auth()->id()) {
             abort(403);
         }
 
-        $request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'logo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'logo' => 'nullable|image',
         ]);
 
         if ($request->hasFile('logo')) {
-            $newLogo = $request->file('logo')->store('agency_logos', 'public');
-            $agency->update(['logo' => $newLogo]);
+            $data['logo'] = $request->file('logo')->store('agency_logos', 'public');
         }
+        $agency->update($data);
 
-        $agency->update($request->except('logo'));
-
-        return redirect()->route('front.agencies.index')->with('success', 'Agentlik yeniləndi!');
+        return redirect()->route('front.agencies.index')
+            ->with('success', 'Agentlik yeniləndi!');
     }
-
-
     public function destroy($id)
     {
         $agency = Agency::findOrFail($id);
@@ -70,23 +58,17 @@ class AgencyController extends Controller
         if ($agency->user_id !== auth()->id()) {
             abort(403);
         }
-
         $agency->delete();
-
         return redirect()->route('front.agencies.index')->with('success', 'Agentlik silindi!');
     }
-
     public function create()
     {
-        // Əgər artıq agentlik yaradıbsa create səhifəsinə girmək olmaz
         if (Agency::where('user_id', auth()->id())->exists()) {
             return redirect()->route('front.agencies.index')
                 ->with('error', 'Siz artıq agentlik yaratmısınız.');
         }
-
         return view('front.agencies.create');
     }
-
     public function store(Request $request)
     {
         if (Agency::where('user_id', auth()->id())->exists()){
@@ -118,6 +100,16 @@ class AgencyController extends Controller
         ]);
 
         return redirect()->route('front.agencies.index')->with('success', 'Yeni agentlik yaradıldı!');
+    }
+    public function showDetail($id)
+    {
+        $agency = Agency::with(['listings'])->findOrFail($id);
+
+        $listings = PropertyListing::where('agency_id', $agency->id)
+            ->latest()
+            ->paginate(12);
+
+        return view('front.agencies.detail', compact('agency', 'listings'));
     }
 
 }

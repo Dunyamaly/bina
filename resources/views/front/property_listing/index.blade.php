@@ -3,54 +3,108 @@
 @section('content')
     <div class="container my-4">
 
-        <h2 class="mb-4">Aktiv Elanlar</h2>
+        <h2 class="mb-4">Elanlarım</h2>
 
         @if($listings->count() == 0)
             <div class="alert alert-info">
-                Hal-hazırda aktiv elan yoxdur.
+                Hal-hazırda elan yoxdur.
             </div>
+        @else
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-dark text-center">
+                    <tr>
+                        <th>#</th>
+                        <th>Şəkil</th>
+                        <th>Başlıq</th>
+                        <th>Qiymət</th>
+                        <th>Şəhər</th>
+                        <th>Kateqoriya</th>
+                        <th>Status</th>
+                        <th>Əməliyyatlar</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    @foreach($listings as $index => $listing)
+                        <tr>
+                            <td class="text-center">
+                                {{ $listings->firstItem() + $index }}
+                            </td>
+
+                            <td class="text-center">
+                                @if($listing->images && count($listing->images) > 0)
+                                    <img src="{{ asset('storage/'.$listing->images[0]) }}"
+                                         width="70" height="50"
+                                         style="object-fit: cover; border-radius: 4px;">
+                                @else
+                                    —
+                                @endif
+                            </td>
+
+                            <td>
+                                {{ Str::limit($listing->title, 40) }}
+                            </td>
+
+                            <td>
+                                {{ number_format($listing->price, 0, ',', ' ') }}
+                                {{ $listing->price_type == 'total' ? 'Ümumi' : ($listing->price_type == 'monthly' ? 'Aylıq' : 'Günlük') }}
+                            </td>
+
+                            <td>{{ $listing->city }}</td>
+
+                            <td>{{ $listing->category->category_name ?? '-' }}</td>
+
+                            <td class="text-center">
+                                <span class="badge {{ $listing->status == 'active' ? 'bg-success' : 'bg-danger' }}">
+                                    {{ $listing->status == 'active' ? 'Aktiv' : 'Deaktiv' }}
+                                </span>
+                            </td>
+
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+
+                                    @if($listings->count() > 0)
+                                        <a href="{{ route('front.property_listing.detail', $listings->first()->id) }}" class="btn btn-primary">
+                                            Bax
+                                        </a>
+                                    @endif
+
+
+
+                                    <a href="{{ route('front.listing.edit', $listing->id) }}"
+                                       class="btn btn-warning">
+                                        Redaktə
+                                    </a>
+
+                                    <a href="{{ route('front.listing.toggleStatus', $listing->id) }}"
+                                       class="btn {{ $listing->status == 'active' ? 'btn-secondary' : 'btn-success' }}">
+                                        {{ $listing->status == 'active' ? 'Deaktiv et' : 'Aktiv et' }}
+                                    </a>
+
+                                    <form action="{{ route('front.listing.destroy', $listing->id) }}"
+                                          method="POST"
+                                          onsubmit="return confirm('Elanı silmək istədiyinizə əminsiniz?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-danger">
+                                            Sil
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 d-flex justify-content-center">
+                {{ $listings->links('pagination::bootstrap-5') }}
+            </div>
+
         @endif
-
-        <div class="row g-3">
-            @foreach($listings as $listing)
-                <div class="col-sm-6 col-md-4 col-lg-3">
-                    <div class="card h-100 listing-card">
-                        @if($listing->images && count($listing->images) > 0)
-                            <img src="{{ asset('storage/'.$listing->images[0]) }}" class="card-img-top" alt="{{ $listing->title }}">
-                        @endif
-                        <div class="card-body">
-                            <h6 class="card-title text-truncate" title="{{ $listing->title }}">
-                                {{ $listing->title }}
-                            </h6>
-                            <p class="mb-1 small">
-                                <strong>Qiymət:</strong> {{ number_format($listing->price,0,',',' ') }} {{ $listing->price_type }}
-                            </p>
-                            <p class="mb-1 small">
-                                <strong>Şəhər:</strong> {{ $listing->city }}
-                            </p>
-                            <p class="mb-1 small text-truncate" title="{{ $listing->category->category_name ?? '-' }}">
-                                <strong>Kateqoriya:</strong> {{ $listing->category->category_name ?? '-' }}
-                            </p>
-
-                            <p class="mb-1 small">
-                                <strong>Agentlik:</strong>
-                                {{ $listing->agency ? $listing->agency->name : '-' }}
-                            </p>
-
-                        </div>
-                        <div class="card-footer bg-white border-0 p-2">
-                            <a href="{{ route('front.listing.show', $listing->id) }}" class="btn btn-sm btn-primary w-100">
-                                Ətraflı bax
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-
-        <div class="mt-4 d-flex justify-content-center">
-            {{ $listings->links('pagination::bootstrap-5') }}
-        </div>
-
     </div>
 @endsection

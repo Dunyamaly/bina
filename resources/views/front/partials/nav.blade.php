@@ -23,13 +23,11 @@
         <a href="">RU</a>
 
         @auth
-            <!-- Sevimlilər -->
+
             <a href=""><i class="fa-regular fa-heart"></i></a>
 
-            <!-- Elan yerləşdir -->
             <a href="{{route('front.listing.create')}}"><i class="fa-solid fa-circle-plus"></i></a>
 
-            <!-- Profil iconu -->
             <div class="dropdown" style="display:inline-block; position:relative;">
                 <a href="" class="profile-icon">
                     <i class="fa-solid fa-user"></i>
